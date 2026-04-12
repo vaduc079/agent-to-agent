@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { mkdtemp, readFile, mkdir } from "node:fs/promises";
+import { access, mkdtemp, readFile, mkdir } from "node:fs/promises";
 import os from "node:os";
 
 import { ParentContextResolver } from "../src/services/parent-context-resolver.js";
@@ -51,4 +51,15 @@ test("creates fallback storage directories on demand", async () => {
   const context = await resolver.resolve({ cwd: "/tmp/project-gamma", env: {} });
 
   assert.equal(context.source, "local-fallback");
+});
+
+test("fallback resolution does not create parent registry files", async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const cwd = "/tmp/project-delta";
+  const resolver = new ParentContextResolver({ homeDir });
+
+  await resolver.resolve({ cwd, env: {} });
+
+  const parentRegistryPath = path.join(homeDir, ".agent-to-agent", "parents");
+  await assert.rejects(access(parentRegistryPath), /ENOENT/);
 });

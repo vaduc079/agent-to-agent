@@ -1,11 +1,11 @@
 import path from "node:path";
 
 import { hashText } from "../lib/hash.js";
-import { StateStore } from "../storage/state-store.js";
+import { FallbackParentStore } from "../storage/fallback-parent-store.js";
 
 export class ParentContextResolver {
   constructor({ homeDir } = {}) {
-    this.store = new StateStore({ homeDir });
+    this.fallbackStore = new FallbackParentStore({ homeDir });
   }
 
   async resolve({ cwd = process.cwd(), env = process.env } = {}) {
@@ -23,7 +23,7 @@ export class ParentContextResolver {
       };
     }
 
-    const fallback = await this.store.getOrCreateFallbackParentSession(resolvedCwd);
+    const fallback = await this.fallbackStore.getOrCreate(resolvedCwd);
 
     return {
       backend: fallback.backend,

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { mkdtemp } from "node:fs/promises";
+import { access, mkdtemp } from "node:fs/promises";
 import os from "node:os";
 
 import { StateStore } from "../src/storage/state-store.js";
@@ -102,4 +102,39 @@ test("throws when loading a missing child", async () => {
     store.getChild(createParentContext(), "missing"),
     /not registered/
   );
+});
+
+test("listChildren ignores lock files", async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const store = new StateStore({ homeDir });
+  const parent = createParentContext();
+
+  await store.createChild(parent, {
+    name: "reviewer",
+    label: "design reviewer",
+    backend: "codex",
+  });
+
+  await store.acquireChildLock(parent, "reviewer", {
+    pid: 9999,
+    startedAt: "2026-04-12T15:00:00.000Z",
+  });
+
+  const children = await store.listChildren(parent);
+
+  assert.equal(children.length, 1);
+  assert.equal(children[0].name, "reviewer");
+});
+
+test("listChildren does not create parent files for a missing parent", async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const store = new StateStore({ homeDir });
+  const parent = createParentContext();
+
+  const children = await store.listChildren(parent);
+
+  assert.deepEqual(children, []);
+
+  const parentFilePath = store.getParentFilePath(parent);
+  await assert.rejects(access(parentFilePath), /ENOENT/);
 });

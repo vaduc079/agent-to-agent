@@ -1,6 +1,5 @@
 import os from "node:os";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { open, readdir, rm } from "node:fs/promises";
 
 import { hashText } from "../lib/hash.js";
@@ -39,10 +38,6 @@ export class StateStore {
     return hashText(key);
   }
 
-  getFallbackCwdHash(cwd) {
-    return hashText(cwd);
-  }
-
   getParentsDir() {
     return path.join(this.baseDir, "parents");
   }
@@ -73,16 +68,15 @@ export class StateStore {
     return path.join(this.getChildrenDir(parentContext), `${childName}.lock.json`);
   }
 
-  getFallbackParentsDir() {
-    return path.join(this.baseDir, "fallback-parents", "codex");
-  }
-
-  getFallbackParentFilePath(cwd) {
-    return path.join(this.getFallbackParentsDir(), `${this.getFallbackCwdHash(cwd)}.json`);
-  }
-
-  async ensureParentStructure(parentContext) {
+  async ensureParentDirectories(parentContext) {
     const parentDir = this.getParentDir(parentContext);
+
+    await ensureDirectory(parentDir);
+    await ensureDirectory(this.getChildrenDir(parentContext));
+    await ensureDirectory(this.getRunsDir(parentContext));
+  }
+
+  async writeParentRecord(parentContext) {
     const parentFilePath = this.getParentFilePath(parentContext);
     const existingParent = await readJsonFile(parentFilePath);
     const now = new Date().toISOString();
@@ -99,9 +93,7 @@ export class StateStore {
     parentRecord.cwd = parentContext.cwd;
     parentRecord.updatedAt = now;
 
-    await ensureDirectory(parentDir);
-    await ensureDirectory(this.getChildrenDir(parentContext));
-    await ensureDirectory(this.getRunsDir(parentContext));
+    await this.ensureParentDirectories(parentContext);
     await writeJsonFile(parentFilePath, parentRecord);
   }
 
@@ -124,7 +116,7 @@ export class StateStore {
   }
 
   async createChild(parentContext, input) {
-    await this.ensureParentStructure(parentContext);
+    await this.writeParentRecord(parentContext);
 
     const childFilePath = this.getChildFilePath(parentContext, input.name);
     const childExists = await fileExists(childFilePath);
@@ -139,7 +131,6 @@ export class StateStore {
   }
 
   async getChild(parentContext, childName) {
-    await this.ensureParentStructure(parentContext);
     const childFilePath = this.getChildFilePath(parentContext, childName);
     const child = await readJsonFile(childFilePath);
 
@@ -154,18 +145,34 @@ export class StateStore {
     const currentChild = await this.getChild(parentContext, childName);
     const nextChild = typeof updater === "function" ? await updater(currentChild) : updater;
 
+    await this.writeParentRecord(parentContext);
     await writeJsonFile(this.getChildFilePath(parentContext, childName), nextChild);
     return nextChild;
   }
 
   async listChildren(parentContext) {
-    await this.ensureParentStructure(parentContext);
     const childrenDir = this.getChildrenDir(parentContext);
-    const entries = await readdir(childrenDir, { withFileTypes: true });
+    let entries;
+
+    try {
+      entries = await readdir(childrenDir, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return [];
+      }
+
+      throw error;
+    }
+
     const children = [];
 
     for (const entry of entries) {
-      if (!entry.isFile() || !entry.name.endsWith(".json")) {
+      const isChildJsonFile =
+        entry.isFile() &&
+        entry.name.endsWith(".json") &&
+        !entry.name.endsWith(".lock.json");
+
+      if (!isChildJsonFile) {
         continue;
       }
 
@@ -179,7 +186,7 @@ export class StateStore {
   }
 
   async appendRun(parentContext, runRecord) {
-    await this.ensureParentStructure(parentContext);
+    await this.writeParentRecord(parentContext);
     assertValidChildName(runRecord.childName);
 
     const safeTimestamp = runRecord.startedAt.replaceAll(":", "-");
@@ -190,7 +197,7 @@ export class StateStore {
   }
 
   async acquireChildLock(parentContext, childName, lockData) {
-    await this.ensureParentStructure(parentContext);
+    await this.ensureParentDirectories(parentContext);
 
     const lockFilePath = this.getChildLockFilePath(parentContext, childName);
     const fileHandle = await open(lockFilePath, "wx", 0o600);
@@ -211,34 +218,5 @@ export class StateStore {
 
   async releaseChildLock(parentContext, childName) {
     await rm(this.getChildLockFilePath(parentContext, childName), { force: true });
-  }
-
-  async getOrCreateFallbackParentSession(cwd) {
-    const filePath = this.getFallbackParentFilePath(cwd);
-    const cwdHash = this.getFallbackCwdHash(cwd);
-    const existingRecord = await readJsonFile(filePath);
-
-    if (existingRecord != null) {
-      return {
-        ...existingRecord,
-        cwdHash,
-      };
-    }
-
-    const now = new Date().toISOString();
-    const record = {
-      backend: "codex",
-      cwd,
-      sessionId: randomUUID(),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    await writeJsonFile(filePath, record);
-
-    return {
-      ...record,
-      cwdHash,
-    };
   }
 }
