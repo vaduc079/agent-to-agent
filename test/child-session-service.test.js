@@ -41,7 +41,7 @@ async function createService(overrides = {}) {
   const service = new ChildSessionService({
     store,
     parentResolver,
-    adapter,
+    adapterFactory: () => adapter,
     processInspector,
     pid: overrides.pid ?? 4242,
     now: overrides.now ?? (() => "2026-04-12T15:30:00.000Z"),

@@ -7,19 +7,23 @@ import { readJsonFile, writeJsonFile } from "../lib/json-file.js";
 
 export class FallbackParentStore {
   constructor({ homeDir = os.homedir() } = {}) {
-    this.baseDir = path.join(homeDir, ".agent-to-agent", "fallback-parents", "codex");
+    this.homeDir = homeDir;
+  }
+
+  getBaseDir(backend) {
+    return path.join(this.homeDir, ".agent-to-agent", "fallback-parents", backend);
   }
 
   getCwdHash(cwd) {
     return hashText(cwd);
   }
 
-  getFilePath(cwd) {
-    return path.join(this.baseDir, `${this.getCwdHash(cwd)}.json`);
+  getFilePath(cwd, backend) {
+    return path.join(this.getBaseDir(backend), `${this.getCwdHash(cwd)}.json`);
   }
 
-  async getOrCreate(cwd) {
-    const filePath = this.getFilePath(cwd);
+  async getOrCreate(cwd, backend = "codex") {
+    const filePath = this.getFilePath(cwd, backend);
     const cwdHash = this.getCwdHash(cwd);
     const existingRecord = await readJsonFile(filePath);
 
@@ -32,7 +36,7 @@ export class FallbackParentStore {
 
     const now = new Date().toISOString();
     const record = {
-      backend: "codex",
+      backend,
       cwd,
       sessionId: randomUUID(),
       createdAt: now,

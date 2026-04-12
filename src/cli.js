@@ -5,7 +5,7 @@ import { Command } from "commander";
 import { StateStore } from "./storage/state-store.js";
 import { ParentContextResolver } from "./services/parent-context-resolver.js";
 import { ChildSessionService } from "./services/child-session-service.js";
-import { CodexAdapter } from "./adapters/codex.js";
+import { createAdapter } from "./adapters/index.js";
 import { assertValidChildName } from "./lib/child-name.js";
 
 async function readPromptFromStdin() {
@@ -22,12 +22,12 @@ async function readPromptFromStdin() {
   return input;
 }
 
-function assertCodexBackend(backend) {
-  if (backend === "codex") {
+function assertSupportedBackend(backend) {
+  if (backend === "codex" || backend === "claude") {
     return;
   }
 
-  throw new Error(`Unsupported backend "${backend}". V1 supports only codex.`);
+  throw new Error(`Unsupported backend "${backend}". Supported backends: codex, claude.`);
 }
 
 function formatChildRow(child) {
@@ -39,19 +39,18 @@ function formatChildRow(child) {
 function createService() {
   const store = new StateStore();
   const parentResolver = new ParentContextResolver();
-  const adapter = new CodexAdapter();
 
   return new ChildSessionService({
     store,
     parentResolver,
-    adapter,
+    adapterFactory: createAdapter,
   });
 }
 
 const program = new Command();
 program
   .name("a2a")
-  .description("Delegate work from the current Codex parent session to child Codex sessions")
+  .description("Delegate work from the current parent session to child agent sessions (codex or claude)")
   .showHelpAfterError();
 
 program
@@ -62,7 +61,7 @@ program
   .option("-b, --backend <backend>", "Child backend", "codex")
   .action(async (name, options) => {
     assertValidChildName(name);
-    assertCodexBackend(options.backend);
+    assertSupportedBackend(options.backend);
 
     const service = createService();
     const child = await service.registerChild({

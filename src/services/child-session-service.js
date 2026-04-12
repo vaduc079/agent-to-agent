@@ -30,14 +30,14 @@ export class ChildSessionService {
   constructor({
     store,
     parentResolver,
-    adapter,
+    adapterFactory,
     processInspector = defaultProcessInspector,
     pid = process.pid,
     now = () => new Date().toISOString(),
   }) {
     this.store = store;
     this.parentResolver = parentResolver;
-    this.adapter = adapter;
+    this.adapterFactory = adapterFactory;
     this.processInspector = processInspector;
     this.pid = pid;
     this.now = now;
@@ -100,14 +100,15 @@ export class ChildSessionService {
 
       await this.store.updateChild(parentContext, name, runningChild);
 
+      const adapter = this.adapterFactory(preparedChild.backend);
       const hasExistingSession = preparedChild.backendSessionId != null;
       const adapterResult = hasExistingSession
-        ? await this.adapter.resumeSession({
+        ? await adapter.resumeSession({
             cwd: parentContext.cwd,
             backendSessionId: preparedChild.backendSessionId,
             prompt,
           })
-        : await this.adapter.startSession({
+        : await adapter.startSession({
             cwd: parentContext.cwd,
             prompt,
           });
