@@ -1,5 +1,5 @@
 {
-  "name": "agent-to-agent",
+  "name": "@vaduc079/agent-to-agent",
   "version": "0.1.0",
   "description": "CLI for delegating work from one AI agent session to child agent sessions",
   "type": "module",
