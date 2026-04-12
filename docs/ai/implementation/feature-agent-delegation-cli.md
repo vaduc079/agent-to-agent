@@ -29,6 +29,8 @@ description: Initial implementation notes for the Codex-first agent delegation C
 - Keep backend-specific shell invocation inside the adapter layer
 - Keep parent resolution independent from command parsing
 - Prefer small pure functions for path derivation and record updates
+- Validate child names before turning them into filesystem paths
+- Use per-child lock files to prevent concurrent sends from racing on the same child record
 
 ## Integration Points
 - Codex CLI for child execution and session resume

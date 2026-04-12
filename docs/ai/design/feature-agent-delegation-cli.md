@@ -72,6 +72,7 @@ Notes:
 
 Rules:
 - `name` must be unique per parent session.
+- `name` must also be filesystem-safe because it maps directly to local child metadata and lock file names.
 - `label` is a single free-form string that can represent either a role or a topic.
 - `backendSessionId` is null until the first successful `send`.
 - `status` is always `running` or `idle`.
@@ -100,6 +101,7 @@ V1 does not need to store full transcript copies locally because the backend is 
       parent.json
       children/
         reviewer.json
+        reviewer.lock.json
         implementer.json
       runs/
         2026-04-12T14-00-00.000Z-reviewer.json
@@ -159,6 +161,7 @@ Adapter failures should preserve backend-specific stderr details so sandbox or l
 - Reads and writes JSON files under `~/.agent-to-agent/`.
 - Ensures base directories exist.
 - Performs atomic write patterns where possible.
+- Uses per-child lock files to serialize concurrent `send` operations.
 
 ### Child session service
 - Enforces uniqueness rules.

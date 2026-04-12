@@ -1,0 +1,5 @@
+prefix_rule(
+    pattern = ["node", "src/cli.js"],
+    decision = "allow",
+    justification = "Allow run agent-to-agent cli",
+)
