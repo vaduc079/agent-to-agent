@@ -4,7 +4,7 @@
   "description": "CLI for delegating work from one AI agent session to child agent sessions",
   "type": "module",
   "bin": {
-    "a2a": "./src/cli.js"
+    "agent-to-agent": "./src/cli.js"
   },
   "scripts": {
     "test": "node --test"

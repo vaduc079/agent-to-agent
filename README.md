@@ -14,32 +14,37 @@ A small CLI for delegating work from a parent session (Codex or Claude Code) to 
 npm install
 ```
 
+```bash
+mkdir -p ~/.local/bin
+ln -sf "$(pwd)/src/cli.js" ~/.local/bin/agent-to-agent
+```
+
 ## Commands
 
 Register a child for the current parent session (default backend is `codex`):
 
 ```bash
-node src/cli.js register reviewer --label "design reviewer"
-node src/cli.js register reviewer --label "design reviewer" --backend claude
+agent-to-agent register reviewer --label "design reviewer"
+agent-to-agent register reviewer --label "design reviewer" --backend claude
 ```
 
 Send a short prompt as an argument:
 
 ```bash
-node src/cli.js send reviewer "review this design"
+agent-to-agent send reviewer "review this design"
 ```
 
 Send a longer prompt through stdin:
 
 ```bash
-cat prompt.txt | node src/cli.js send reviewer
+cat prompt.txt | agent-to-agent send reviewer
 ```
 
 List children for the current parent session:
 
 ```bash
-node src/cli.js list
-node src/cli.js list --json
+agent-to-agent list
+agent-to-agent list --json
 ```
 
 ## Notes
