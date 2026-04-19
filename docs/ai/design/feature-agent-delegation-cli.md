@@ -11,7 +11,7 @@ The CLI is a thin local orchestration layer. It resolves the current parent sess
 
 ```mermaid
 graph TD
-  Parent[Parent agent session] --> CLI[a2a CLI]
+  Parent[Parent agent session] --> CLI[agent-to-agent CLI]
   CLI --> Resolver[Parent context resolver]
   CLI --> Store["Local registry ~/.agent-to-agent"]
   CLI --> Service[Child session service]
@@ -111,12 +111,12 @@ V1 does not need to store full transcript copies locally because the backend is 
 
 ## API Design
 ### CLI commands
-- `a2a register <name> --label <label> [--backend codex]`
+- `agent-to-agent register <name> --label <label> [--backend codex]`
   - Resolves current parent context.
   - Validates name uniqueness within the parent.
   - Creates the child metadata record with `status=idle`.
 
-- `a2a send <name> [prompt]`
+- `agent-to-agent send <name> [prompt]`
   - Resolves current parent context.
   - Loads the child record for that parent.
   - Accepts either a positional prompt or stdin input, but not both.
@@ -128,7 +128,7 @@ V1 does not need to store full transcript copies locally because the backend is 
   - Waits for final reply, stores updated metadata, marks the child `idle`, and prints the final reply.
   - On error, stores `lastError`, marks the child `idle`, and exits non-zero.
 
-- `a2a list`
+- `agent-to-agent list`
   - Resolves current parent context.
   - Lists children for that parent with `name`, `label`, `backend`, `status`, and basic timing fields.
   - Defaults to human-readable output and supports `--json`.

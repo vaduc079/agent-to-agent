@@ -17,7 +17,7 @@ function createParentContext(sessionId = "thread-123") {
 }
 
 async function createService(overrides = {}) {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parentContext = createParentContext();
   const parentResolver = {

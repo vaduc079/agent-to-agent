@@ -1,18 +1,18 @@
 ---
 phase: requirements
 title: Agent-to-Agent CLI Skill Requirements
-description: Requirements for a simple skill that tells an agent how to use the local agent-to-agent CLI
+description: Requirements for a simple skill that tells an agent how to use the agent-to-agent CLI
 ---
 
 # Requirements & Problem Understanding
 
 ## Problem Statement
-Agents working in this repository do not have a dedicated local skill that tells them when and how to use the `agent-to-agent` CLI. The current workaround is to infer usage from the codebase or README, which is slower and less consistent than a focused skill.
+Agents do not have a dedicated skill that tells them when and how to use the `agent-to-agent` CLI. The current workaround is to infer usage from source files or documentation, which is slower and less consistent than a focused skill.
 
 The affected users are agents operating inside this repository and the human user coordinating them. The desired outcome is a simple skill under `./skills/` that gives an agent a reliable delegation workflow using this project's CLI.
 
 ## Goals & Objectives
-- Primary goal: create a minimal skill under `./skills/` that teaches an agent to use the local `agent-to-agent` CLI.
+- Primary goal: create a minimal skill under `./skills/` that teaches an agent to use the `agent-to-agent` CLI.
 - Primary goal: cover the three core operations: register a child, send a prompt, and list children.
 - Primary goal: prefer a repo-local invocation that works immediately in this project.
 - Secondary goal: keep the skill small and easy to extend later.

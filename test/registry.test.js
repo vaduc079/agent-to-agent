@@ -15,7 +15,7 @@ function createParentContext(sessionId = "thread-123") {
 }
 
 test("creates and lists children for a parent session", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parent = createParentContext();
 
@@ -34,7 +34,7 @@ test("creates and lists children for a parent session", async () => {
 });
 
 test("rejects duplicate child names within the same parent session", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parent = createParentContext();
 
@@ -55,7 +55,7 @@ test("rejects duplicate child names within the same parent session", async () =>
 });
 
 test("rejects invalid child names before they reach the filesystem", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parent = createParentContext();
 
@@ -70,7 +70,7 @@ test("rejects invalid child names before they reach the filesystem", async () =>
 });
 
 test("allows the same child name in a different parent session", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
 
   await store.createChild(createParentContext("thread-123"), {
@@ -95,7 +95,7 @@ test("allows the same child name in a different parent session", async () => {
 });
 
 test("throws when loading a missing child", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
 
   await assert.rejects(
@@ -105,7 +105,7 @@ test("throws when loading a missing child", async () => {
 });
 
 test("listChildren ignores lock files", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parent = createParentContext();
 
@@ -127,7 +127,7 @@ test("listChildren ignores lock files", async () => {
 });
 
 test("listChildren does not create parent files for a missing parent", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parent = createParentContext();
 

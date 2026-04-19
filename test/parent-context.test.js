@@ -8,7 +8,7 @@ import { ParentContextResolver } from "../src/services/parent-context-resolver.j
 import { FallbackParentStore } from "../src/storage/fallback-parent-store.js";
 
 test("uses CODEX_THREAD_ID when it is available", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const cwd = "/tmp/project-alpha";
   const resolver = new ParentContextResolver({ homeDir });
 
@@ -24,7 +24,7 @@ test("uses CODEX_THREAD_ID when it is available", async () => {
 });
 
 test("creates and reuses a local fallback session id when CODEX_THREAD_ID is missing", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const cwd = "/tmp/project-beta";
   const resolver = new ParentContextResolver({ homeDir });
 
@@ -44,7 +44,7 @@ test("creates and reuses a local fallback session id when CODEX_THREAD_ID is mis
 });
 
 test("creates fallback storage directories on demand", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const nestedHome = path.join(homeDir, "nested-home");
   await mkdir(nestedHome, { recursive: true });
 
@@ -55,7 +55,7 @@ test("creates fallback storage directories on demand", async () => {
 });
 
 test("fallback resolution does not create parent registry files", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const cwd = "/tmp/project-delta";
   const resolver = new ParentContextResolver({ homeDir });
 
@@ -68,7 +68,7 @@ test("fallback resolution does not create parent registry files", async () => {
 // --- CLAUDECODE=1 detection ---
 
 test("CODEX_THREAD_ID takes priority over CLAUDECODE=1", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const resolver = new ParentContextResolver({ homeDir });
 
   const context = await resolver.resolve({
@@ -82,7 +82,7 @@ test("CODEX_THREAD_ID takes priority over CLAUDECODE=1", async () => {
 });
 
 test("detects CLAUDECODE=1 and reads session id from session file", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const sessionDir = path.join(homeDir, ".claude", "sessions");
   await mkdir(sessionDir, { recursive: true });
 
@@ -103,7 +103,7 @@ test("detects CLAUDECODE=1 and reads session id from session file", async () => 
 });
 
 test("falls back to local-fallback with backend claude when CLAUDECODE=1 but no session file found", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const resolver = new ParentContextResolver({ homeDir });
 
   const context = await resolver.resolve({
@@ -117,7 +117,7 @@ test("falls back to local-fallback with backend claude when CLAUDECODE=1 but no 
 });
 
 test("findClaudeSessionFile walks up process tree to find session file", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const sessionDir = path.join(homeDir, ".claude", "sessions");
   await mkdir(sessionDir, { recursive: true });
 
@@ -138,7 +138,7 @@ test("findClaudeSessionFile walks up process tree to find session file", async (
 });
 
 test("findClaudeSessionFile returns null when no session file found in tree", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const resolver = new ParentContextResolver({ homeDir });
 
   // Use PID 2 — real process tree is very short, no session files exist
@@ -150,7 +150,7 @@ test("findClaudeSessionFile returns null when no session file found in tree", as
 // --- FallbackParentStore multi-backend ---
 
 test("creates fallback parents under fallback-parents/claude/ for claude backend", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new FallbackParentStore({ homeDir });
 
   const record = await store.getOrCreate("/tmp/project-claude", "claude");
@@ -164,7 +164,7 @@ test("creates fallback parents under fallback-parents/claude/ for claude backend
 });
 
 test("creates fallback parents under fallback-parents/codex/ for codex backend", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new FallbackParentStore({ homeDir });
 
   const record = await store.getOrCreate("/tmp/project-codex", "codex");
@@ -178,7 +178,7 @@ test("creates fallback parents under fallback-parents/codex/ for codex backend",
 });
 
 test("defaults to codex backend when no backend is passed to getOrCreate", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new FallbackParentStore({ homeDir });
 
   const record = await store.getOrCreate("/tmp/project-default");
@@ -187,7 +187,7 @@ test("defaults to codex backend when no backend is passed to getOrCreate", async
 });
 
 test("claude and codex fallback parents for the same cwd are stored separately", async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new FallbackParentStore({ homeDir });
   const cwd = "/tmp/shared-project";
 
@@ -207,7 +207,7 @@ test("sendToChild selects adapter based on child backend field", async () => {
   const { StateStore } = await import("../src/storage/state-store.js");
   const { ChildSessionService } = await import("../src/services/child-session-service.js");
 
-  const homeDir = await mkdtemp_(path_.default.join(os.tmpdir(), "a2a-home-"));
+  const homeDir = await mkdtemp_(path_.default.join(os.tmpdir(), "agent-to-agent-home-"));
   const store = new StateStore({ homeDir });
   const parentContext = {
     backend: "codex",

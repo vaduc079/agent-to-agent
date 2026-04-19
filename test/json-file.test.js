@@ -13,7 +13,7 @@ import {
 } from "../src/lib/json-file.js";
 
 test("ensureDirectory creates nested directories", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const target = path.join(root, "a", "b", "c");
   const filePath = path.join(target, "value.json");
 
@@ -25,7 +25,7 @@ test("ensureDirectory creates nested directories", async () => {
 });
 
 test("fileExists returns false for missing files and true for existing files", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const filePath = path.join(root, "value.json");
 
   assert.equal(await fileExists(filePath), false);
@@ -35,7 +35,7 @@ test("fileExists returns false for missing files and true for existing files", a
 });
 
 test("readJsonFile returns null for missing files and parses existing ones", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const filePath = path.join(root, "value.json");
 
   assert.equal(await readJsonFile(filePath), null);
@@ -45,7 +45,7 @@ test("readJsonFile returns null for missing files and parses existing ones", asy
 });
 
 test("writeJsonFile writes formatted json and removeFileIfPresent deletes it", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const filePath = path.join(root, "value.json");
 
   await writeJsonFile(filePath, { answer: 42 });
@@ -58,7 +58,7 @@ test("writeJsonFile writes formatted json and removeFileIfPresent deletes it", a
 });
 
 test("fileExists rethrows unexpected filesystem errors", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const directoryPath = path.join(root, "directory");
   await mkdir(directoryPath);
 
@@ -66,7 +66,7 @@ test("fileExists rethrows unexpected filesystem errors", async () => {
 });
 
 test("readJsonFile rethrows invalid json content", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "a2a-home-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agent-to-agent-home-"));
   const filePath = path.join(root, "broken.json");
   await writeFile(filePath, "{broken\n");
 

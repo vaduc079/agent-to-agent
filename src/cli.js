@@ -49,7 +49,7 @@ function createService() {
 
 const program = new Command();
 program
-  .name("a2a")
+  .name("agent-to-agent")
   .description("Delegate work from the current parent session to child agent sessions (codex or claude)")
   .showHelpAfterError();
 
